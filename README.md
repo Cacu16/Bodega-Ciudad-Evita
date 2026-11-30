@@ -65,7 +65,7 @@ const STORE_CONFIG = {
       note: "Botella individual",
       pairing: "Carnes, picadas y fuegos",
       origin: "Publicacion unitaria",
-      price: "$5.300",
+      price: "$4.500",
       image: "assets/images/malbec-branches.png"
     }
   ],

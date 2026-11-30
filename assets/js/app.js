@@ -20,12 +20,12 @@ const DEFAULT_STORE_CONFIG = {
       options: [
         {
           label: "Botella individual",
-          price: "$5.300",
+          price: "$4.500",
           message: "Hola, quiero pedir Malbec en botella individual de Bodega Ciudad Evita"
         },
         {
           label: "Caja x6",
-          price: "$31.800",
+          price: "$27.000",
           message: "Hola, quiero pedir Malbec en caja x6 de Bodega Ciudad Evita"
         }
       ]
@@ -44,12 +44,12 @@ const DEFAULT_STORE_CONFIG = {
       options: [
         {
           label: "Botella individual",
-          price: "$5.300",
+          price: "$4.500",
           message: "Hola, quiero pedir Cabernet Sauvignon en botella individual de Bodega Ciudad Evita"
         },
         {
           label: "Caja x6",
-          price: "$31.800",
+          price: "$27.000",
           message: "Hola, quiero pedir Cabernet Sauvignon en caja x6 de Bodega Ciudad Evita"
         }
       ]
