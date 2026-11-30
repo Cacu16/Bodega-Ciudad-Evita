@@ -65,7 +65,7 @@ const STORE_CONFIG = {
       note: "Botella individual",
       pairing: "Carnes, picadas y fuegos",
       origin: "Publicacion unitaria",
-      price: "$4.500",
+      price: "$6.000",
       image: "assets/images/malbec-branches.png"
     }
   ],
@@ -147,3 +147,15 @@ El proyecto ya incluye:
 - Los botones de WhatsApp usan `https://wa.me/`.
 - El mensaje cambia automaticamente en los productos para incluir el nombre seleccionado.
 - Las animaciones de scroll usan `IntersectionObserver`.
+
+## Pedidos con precios por cantidad
+
+El carrito suma Malbec y Cabernet Sauvignon y calcula el descuento sobre el total de botellas. El pedido se valida en el servidor antes de abrir WhatsApp; no procesa pagos ni registra órdenes. El número de WhatsApp del checkout se configura en el servidor con la variable `WHATSAPP_NUMBER` (por defecto 5491172635509). Cambiar el número en el panel local no modifica el número del servidor.
+
+Para ejecutarlo, instalá Node.js y corré:
+
+```bash
+node server.js
+```
+
+Abrí `http://localhost:3000`. Para publicar el checkout se necesita un hosting que ejecute Node.js y arranque `node server.js` (usa la variable `PORT` del servicio). Un hosting estático como GitHub Pages puede mostrar el carrito, pero no ejecuta la validación ni permite finalizar el pedido. El precio por botella mostrado es el promedio del total y el ahorro se calcula contra $6.000 por botella.

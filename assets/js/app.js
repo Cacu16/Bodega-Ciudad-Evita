@@ -20,12 +20,12 @@ const DEFAULT_STORE_CONFIG = {
       options: [
         {
           label: "Botella individual",
-          price: "$4.500",
+          price: "$6.000",
           message: "Hola, quiero pedir Malbec en botella individual de Bodega Ciudad Evita"
         },
         {
           label: "Caja x6",
-          price: "$27.000",
+          price: "$33.000",
           message: "Hola, quiero pedir Malbec en caja x6 de Bodega Ciudad Evita"
         }
       ]
@@ -44,12 +44,12 @@ const DEFAULT_STORE_CONFIG = {
       options: [
         {
           label: "Botella individual",
-          price: "$4.500",
+          price: "$6.000",
           message: "Hola, quiero pedir Cabernet Sauvignon en botella individual de Bodega Ciudad Evita"
         },
         {
           label: "Caja x6",
-          price: "$27.000",
+          price: "$33.000",
           message: "Hola, quiero pedir Cabernet Sauvignon en caja x6 de Bodega Ciudad Evita"
         }
       ]
@@ -118,6 +118,7 @@ const adminContactEmail = document.querySelector("#adminContactEmail");
 const adminDefaultWhatsappMessage = document.querySelector("#adminDefaultWhatsappMessage");
 const adminWholesaleWhatsappMessage = document.querySelector("#adminWholesaleWhatsappMessage");
 
+const orderItems = { malbec: 0, "cabernet-sauvignon": 0 };
 let storeConfig = loadStoreConfig();
 let adminDraftConfig = cloneConfig(storeConfig);
 let revealObserver = null;
@@ -433,8 +434,12 @@ function renderProducts() {
 
   const cardsMarkup = storeConfig.products
     .map((product) => {
-      const optionsMarkup =
-        product.options.length > 0
+      const isProgressive = Object.hasOwn(orderItems, product.id);
+      const optionsMarkup = isProgressive
+        ? `<div class="quantity-picker"><label for="quantity-${escapeHtml(product.id)}">Cantidad de botellas</label>
+            <input id="quantity-${escapeHtml(product.id)}" data-order-quantity="${escapeHtml(product.id)}" type="number" min="0" max="999" step="1" value="${orderItems[product.id]}" inputmode="numeric" />
+            <span>Desde $5.500 por botella llevando 6 o más</span></div>`
+        : product.options.length > 0
           ? product.options
               .map((option) => {
                 const message =
@@ -572,6 +577,7 @@ function setupRevealAnimations() {
 function renderSite() {
   applyStoreCopy();
   renderProducts();
+  renderOrder();
   renderGallery();
   setupRevealAnimations();
 }
@@ -1078,8 +1084,57 @@ function bindAdminEvents() {
   });
 }
 
+function formatPrice(value) {
+  return new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 2 }).format(value);
+}
+function renderOrder(message = "") {
+  const summary = document.querySelector("#orderSummary");
+  if (!summary) return;
+  const result = BodegaPricing.quote(Object.values(orderItems).reduce((sum, count) => sum + count, 0));
+  summary.innerHTML = `
+    <p class="order-count">${result.quantity} ${result.quantity === 1 ? "botella" : "botellas"}</p>
+    <dl class="order-totals">
+      <div><dt>Total</dt><dd>${formatPrice(result.total)}</dd></div>
+      <div><dt>Precio por botella</dt><dd>${formatPrice(result.unitPrice)}</dd></div>
+      <div><dt>Ahorrás</dt><dd>${formatPrice(result.savings)}</dd></div>
+    </dl>
+    <button class="button button-secondary" id="checkoutButton" type="button" ${result.quantity ? "" : "disabled"}>Finalizar pedido por WhatsApp</button>
+    <p class="order-status" role="status">${escapeHtml(message)}</p>`;
+}
+function bindOrderEvents() {
+  productGrid?.addEventListener("input", (event) => {
+    const input = event.target.closest("[data-order-quantity]");
+    if (!input || !Object.hasOwn(orderItems, input.dataset.orderQuantity)) return;
+    const otherTotal = Object.entries(orderItems).reduce((sum, [id, count]) => sum + (id === input.dataset.orderQuantity ? 0 : count), 0);
+    const parsed = Number(input.value);
+    const quantity = input.value !== "" && Number.isSafeInteger(parsed) ? Math.max(0, Math.min(parsed, 999 - otherTotal)) : 0;
+    orderItems[input.dataset.orderQuantity] = quantity;
+    if (input.value !== "" && String(quantity) !== input.value) input.value = quantity;
+    renderOrder();
+  });
+  document.querySelector("#orderSummary")?.addEventListener("click", async (event) => {
+    if (!event.target.closest("#checkoutButton")) return;
+    const items = { ...orderItems };
+    const button = document.querySelector("#checkoutButton");
+    button.disabled = true;
+    button.textContent = "Validando pedido...";
+    try {
+      const response = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items }) });
+      if (!response.ok) throw new Error("No se pudo validar el pedido");
+      const result = await response.json();
+      const expected = BodegaPricing.quote(Object.values(items).reduce((sum, count) => sum + count, 0));
+      if (Object.keys(items).some(id => items[id] !== orderItems[id])) { renderOrder("Tu pedido cambió. Revisalo y volvé a finalizar."); return; }
+      if (result.total !== expected.total || result.quantity !== expected.quantity || !/^https:\/\/wa\.me\/\d+\?text=/.test(result.whatsappUrl)) throw new Error("Respuesta inválida");
+      window.location.href = result.whatsappUrl;
+      renderOrder("Pedido validado. Si WhatsApp no se abrió, intentá nuevamente.");
+    } catch (error) {
+      renderOrder("No pudimos validar el pedido en este momento. Intentá nuevamente o consultanos por WhatsApp.");
+    }
+  });
+}
 function init() {
   renderSite();
+  bindOrderEvents();
   bindAdminEvents();
 }
 

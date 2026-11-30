@@ -1479,3 +1479,31 @@ body.admin-open {
     min-height: 260px;
   }
 }
+
+.order-panel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 36px;
+  margin-top: 28px;
+  padding: 36px;
+  background: linear-gradient(180deg, rgba(253, 249, 243, 0.98), rgba(244, 236, 225, 0.96));
+  border-top: 1px solid var(--line);
+  box-shadow: var(--shadow-lg);
+}
+.order-panel h3 { margin: 0; color: var(--wine-920); font-size: clamp(2rem, 4vw, 3rem); line-height: 1; }
+.order-panel p { color: var(--muted); }
+.order-panel .best-price { display: inline-block; padding: 9px 12px; color: var(--wine-920); border: 1px solid var(--line); font-weight: 700; }
+.quantity-picker { display: grid; gap: 10px; color: var(--muted); }
+.quantity-picker label { color: var(--wine-920); font-weight: 700; }
+.quantity-picker input { width: 110px; padding: 10px; color: var(--ink); background: var(--paper-strong); border: 1px solid var(--line); font: inherit; }
+.order-count { margin: 0; font-weight: 700; }
+.order-totals { margin: 12px 0 22px; }
+.order-totals div { display: flex; justify-content: space-between; gap: 20px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.order-totals dt { color: var(--muted); }
+.order-totals dd { margin: 0; color: var(--wine-920); font-weight: 700; }
+.order-panel button:disabled { opacity: .5; cursor: not-allowed; }
+.order-status { font-size: .9rem; }
+@media (max-width: 760px) {
+  .order-panel { grid-template-columns: 1fr; gap: 18px; padding: 22px; }
+  .order-panel .button { width: 100%; }
+}
